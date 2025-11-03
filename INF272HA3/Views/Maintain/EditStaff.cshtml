@@ -1,0 +1,103 @@
+@model INF272HA3.Models.staffs
+
+@{
+    ViewBag.Title = "Edit Staff";
+}
+
+<div class="container">
+    <h2><i class="glyphicon glyphicon-edit"></i> Edit Staff Member</h2>
+    <hr />
+
+    @using (Html.BeginForm("EditStaff", "Maintain", FormMethod.Post, new { @class = "form-horizontal" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.staff_id)
+
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <h3 class="panel-title">Staff Information</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.first_name, "First Name", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.first_name, new { htmlAttributes = new { @class = "form-control", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.first_name, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.last_name, "Last Name", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.last_name, new { htmlAttributes = new { @class = "form-control", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.last_name, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.email, "Email", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.email, new { htmlAttributes = new { @class = "form-control", type = "email" } })
+                        @Html.ValidationMessageFor(model => model.email, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.phone, "Phone", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.phone, new { htmlAttributes = new { @class = "form-control" } })
+                        @Html.ValidationMessageFor(model => model.phone, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.store_id, "Store", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.store_id,
+                            new SelectList(ViewBag.Stores, "store_id", "store_name", Model.store_id),
+                            "-- Select Store --",
+                            new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(model => model.store_id, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.active, "Active", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.active,
+                            new SelectList(new[] { new { Value = 1, Text = "Yes" }, new { Value = 0, Text = "No" } }, "Value", "Text", Model.active),
+                            new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(model => model.active, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.manager_id, "Manager", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.manager_id,
+                            new SelectList(ViewBag.AllStaffForManager, "staff_id", "first_name", Model.manager_id),
+                            "-- No Manager --",
+                            new { @class = "form-control" })
+                        @Html.ValidationMessageFor(model => model.manager_id, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-2 col-md-10">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="glyphicon glyphicon-save"></i> Save Changes
+                        </button>
+                        <a href="@Url.Action("Index", "Maintain")" class="btn btn-default btn-lg">
+                            <i class="glyphicon glyphicon-remove"></i> Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,430 @@
+﻿@model INF272HA3.ViewModels.HomeViewModel
+
+@{
+    ViewBag.Title = "Home - BikeStores";
+}
+
+<div class="container-fluid">
+    <div class="bg-light p-5 rounded-3 mb-4">
+        <h1>🚲 BikeStores Management System</h1>
+        <p class="lead">Welcome to Franky's BikeStores - Manage your bicycle sales records</p>
+    </div>
+
+    <div class="row">
+
+        <!-- ========== STAFF SECTION ========== -->
+        <div class="col-md-4">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Staff</h5>
+                    <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#createStaffModal">
+                        + Create
+                    </button>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                    <div id="staffList">
+                        @foreach (var staff in Model.AllStaff)
+                        {
+                            <div class="card mb-2 staff-item">
+                                <div class="card-body p-2">
+                                <strong>@staff.first_name @staff.last_name</strong><br />
+                                <small><strong>Staff ID:</strong> @staff.staff_id</small><br />
+                                <small><strong>Email:</strong> @(staff.email ?? "N/A")</small><br />
+                                <small><strong>Phone:</strong> @(staff.phone ?? "N/A")</small><br />
+                                <small><strong>Store:</strong> @(staff.stores?.store_name ?? "N/A")</small><br />
+                                <small><strong>Manager:</strong> @(staff.staffs2 != null ? staff.staffs2.first_name + " " + staff.staffs2.last_name : "N/A")</small><br />
+                                <small><strong>Active:</strong> @(staff.active == 1 ? "Yes" : "No")</small><br />
+
+                                @{
+                                    var soldItems = staff.orders.SelectMany(o => o.order_items).Select(oi => oi.products.product_name).Distinct().ToList();
+                                }
+                                @if (soldItems.Any())
+                                {
+                                    <small><strong>Sold Items:</strong></small>
+                                    <ul style="font-size: 11px; margin: 5px 0; padding-left: 15px;">
+                                        @foreach (var item in soldItems.Take(3))
+                                        {
+                                            <li>@item</li>
+                                        }
+                                        @if (soldItems.Count > 3)
+                                        {
+                                            <li>... and @(soldItems.Count - 3) more</li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <small><strong>Sold Items:</strong> None</small>
+                                }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <!-- Staff Pagination Controls -->
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0 justify-content-center" id="staffPagination"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== CUSTOMERS SECTION ========== -->
+        <div class="col-md-4">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Customers</h5>
+                    <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#createCustomerModal">
+                        + Create
+                    </button>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                    <div id="customerList">
+                        @foreach (var customer in Model.AllCustomers)
+                        {
+                            <div class="card mb-2 customer-item">
+                                <div class="card-body p-2">
+                                <strong>@customer.first_name @customer.last_name</strong><br />
+                                <small><strong>Customer ID:</strong> @customer.customer_id</small><br />
+                                <small><strong>Email:</strong> @(customer.email ?? "N/A")</small><br />
+                                <small><strong>Phone:</strong> @(customer.phone ?? "N/A")</small><br />
+                                <small><strong>Street:</strong> @(customer.street ?? "N/A")</small><br />
+                                <small><strong>City:</strong> @(customer.city ?? "N/A")</small><br />
+                                <small><strong>State:</strong> @(customer.state ?? "N/A")</small><br />
+                                <small><strong>Zip:</strong> @(customer.zip_code ?? "N/A")</small><br />
+
+                                @{
+                                    var purchasedItems = customer.orders.SelectMany(o => o.order_items).Select(oi => oi.products.product_name).Distinct().ToList();
+                                }
+                                @if (purchasedItems.Any())
+                                {
+                                    <small><strong>Purchased Items:</strong></small>
+                                    <ul style="font-size: 11px; margin: 5px 0; padding-left: 15px;">
+                                        @foreach (var item in purchasedItems.Take(3))
+                                        {
+                                            <li>@item</li>
+                                        }
+                                        @if (purchasedItems.Count > 3)
+                                        {
+                                            <li>... and @(purchasedItems.Count - 3) more</li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <small><strong>Purchased Items:</strong> None</small>
+                                }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <!-- Customer Pagination Controls -->
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0 justify-content-center" id="customerPagination"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== PRODUCTS SECTION WITH IMAGES ========== -->
+        <div class="col-md-4">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Products (Bicycles)</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Product Filters -->
+                    <div class="row">
+                        <div class="col-6">
+                            <select id="brandFilter" class="form-select form-select-sm">
+                                <option value="">All Brands</option>
+                                @foreach (var brand in ViewBag.Brands)
+                                {
+                                    <option value="@brand.brand_id">@brand.brand_name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select id="categoryFilter" class="form-select form-select-sm">
+                                <option value="">All Categories</option>
+                                @foreach (var category in ViewBag.Categories)
+                                {
+                                    <option value="@category.category_id">@category.category_name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm w-100" style="margin-top: 10px;">
+                        Filter
+                    </button>
+
+                    <hr style="margin: 10px 0;" />
+
+                    <!-- Products List with Images -->
+                    <div id="productsList" style="max-height: 400px; overflow-y: auto;">
+                        @foreach (var product in Model.AllProducts)
+                        {
+                            <div class="card mb-2 product-item" data-brand="@product.brand_id" data-category="@product.category_id">
+                                <div class="card-body p-2">
+                                    <div class="row g-2">
+                                        <!-- Product Image -->
+                                        <div class="col-5">
+                                            <img src="@Url.Content("~/Content/" + (product.brands.ImageFileName ?? "default.jpg"))"
+                                                 alt="@product.product_name"
+                                                 class="img-fluid rounded"
+                                                 style="max-height: 100px; width: 100%;"
+                                                 onerror="this.src='@Url.Content("~/Content/default.jpg")'" />
+                                        </div>
+                                        <!-- Product Details -->
+                                        <div class="col-7">
+                                            <strong style="font-size: 12px;">@product.product_name</strong><br />
+                                            <small><strong>Brand:</strong> @(product.brands?.brand_name ?? "N/A")</small><br />
+                                            <small><strong>Category:</strong> @(product.categories?.category_name ?? "N/A")</small><br />
+                                            <small><strong>Year:</strong> @product.model_year</small><br />
+                                            <small><strong>Price:</strong> @product.list_price.ToString("C")</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ========== CREATE STAFF MODAL ========== -->
+<div class="modal fade" id="createStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Staff</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            @using (Html.BeginForm("CreateStaff", "Home", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Store</label>
+                        <select name="store_id" class="form-select" required>
+                            <option value="">-- Select Store --</option>
+                            @foreach (var store in ViewBag.Stores)
+                            {
+                                <option value="@store.store_id">@store.store_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Active</label>
+                        <select name="active" class="form-select" required>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Manager</label>
+                        <select name="manager_id" class="form-select">
+                            <option value="">-- No Manager --</option>
+                            @foreach (var mgr in ViewBag.AllStaffForManager)
+                            {
+                                <option value="@mgr.staff_id">@mgr.first_name @mgr.last_name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Staff</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- ========== CREATE CUSTOMER MODAL ========== -->
+<div class="modal fade" id="createCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            @using (Html.BeginForm("CreateCustomer", "Home", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" name="first_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Street</label>
+                        <input type="text" name="street" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">City</label>
+                        <input type="text" name="city" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">State</label>
+                        <input type="text" name="state" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Zip Code</label>
+                        <input type="text" name="zip_code" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Customer</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // ========== PAGINATION FUNCTION ==========
+            function setupPagination(itemClass, paginationId, itemsPerPage) {
+                var items = $(itemClass);
+                var totalItems = items.length;
+                var totalPages = Math.ceil(totalItems / itemsPerPage);
+                var currentPage = 1;
+
+                // Function to display items for a specific page
+                function displayPage(page) {
+                    currentPage = page;
+                    items.hide();
+
+                    var start = (page - 1) * itemsPerPage;
+                    var end = start + itemsPerPage;
+
+                    items.slice(start, end).show();
+
+                    renderPaginationButtons();
+                }
+
+                // Function to render pagination buttons
+                function renderPaginationButtons() {
+                    var paginationHTML = '';
+
+                    // Previous button
+                    if (currentPage > 1) {
+                        paginationHTML += '<li class="page-item"><a class="page-link" href="#" data-page="' + (currentPage - 1) + '">&laquo; Prev</a></li>';
+                    } else {
+                        paginationHTML += '<li class="page-item disabled"><span class="page-link">&laquo; Prev</span></li>';
+                    }
+
+                    // Page numbers (show max 5 page buttons)
+                    var startPage = Math.max(1, currentPage - 2);
+                    var endPage = Math.min(totalPages, currentPage + 2);
+
+                    if (startPage > 1) {
+                        paginationHTML += '<li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>';
+                        if (startPage > 2) {
+                            paginationHTML += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                        }
+                    }
+
+                    for (var i = startPage; i <= endPage; i++) {
+                        if (i === currentPage) {
+                            paginationHTML += '<li class="page-item active"><span class="page-link">' + i + '</span></li>';
+                        } else {
+                            paginationHTML += '<li class="page-item"><a class="page-link" href="#" data-page="' + i + '">' + i + '</a></li>';
+                        }
+                    }
+
+                    if (endPage < totalPages) {
+                        if (endPage < totalPages - 1) {
+                            paginationHTML += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                        }
+                        paginationHTML += '<li class="page-item"><a class="page-link" href="#" data-page="' + totalPages + '">' + totalPages + '</a></li>';
+                    }
+
+                    // Next button
+                    if (currentPage < totalPages) {
+                        paginationHTML += '<li class="page-item"><a class="page-link" href="#" data-page="' + (currentPage + 1) + '">Next &raquo;</a></li>';
+                    } else {
+                        paginationHTML += '<li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>';
+                    }
+
+                    $('#' + paginationId).html(paginationHTML);
+
+                    // Attach click handlers to pagination links
+                    $('#' + paginationId + ' a').on('click', function (e) {
+                        e.preventDefault();
+                        var page = parseInt($(this).data('page'));
+                        displayPage(page);
+                    });
+                }
+
+                // Initialize: display first page
+                if (totalItems > 0) {
+                    displayPage(1);
+                }
+            }
+
+            // ========== SETUP STAFF PAGINATION (5 items per page) ==========
+            setupPagination('.staff-item', 'staffPagination', 5);
+
+            // ========== SETUP CUSTOMER PAGINATION (5 items per page) ==========
+            setupPagination('.customer-item', 'customerPagination', 5);
+
+            // ========== PRODUCT FILTERING  ==========
+            $('#brandFilter, #categoryFilter').on('change', function () {
+                var brandId = $('#brandFilter').val();
+                var categoryId = $('#categoryFilter').val();
+
+                $('.product-item').each(function () {
+                    var productBrand = $(this).data('brand');
+                    var productCategory = $(this).data('category');
+
+                    var brandMatch = brandId === '' || productBrand == brandId;
+                    var categoryMatch = categoryId === '' || productCategory == categoryId;
+
+                    if (brandMatch && categoryMatch) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+        });
+    </script>
+}

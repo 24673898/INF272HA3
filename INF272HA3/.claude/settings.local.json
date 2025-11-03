@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet add:*)",
+      "Bash(nuget install:*)",
+      "Bash(dotnet list:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

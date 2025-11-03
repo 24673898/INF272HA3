@@ -1,0 +1,23 @@
+
+                <html>
+                <head>
+                    <style>
+                        body { font-family: Arial, sans-serif; }
+                        h1 { text-align: center; color: #333; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background-color: #4CAF50; color: white; padding: 10px; text-align: left; }
+                        td { padding: 8px; border: 1px solid #ddd; }
+                        tr:nth-child(even) { background-color: #f2f2f2; }
+                    </style>
+                </head>
+                <body>
+                    <h1>BikeStores - Inventory by Brand Report</h1>
+                    <p><strong>Generated:</strong> 2025-11-03 02:04</p>
+                    <table>
+                        <tr>
+                            <th>Brand Name</th><th>Total Stock</th>
+                        </tr>
+                        <tr><td>Trek</td><td>5519</td></tr><tr><td>Electra</td><td>4998</td></tr><tr><td>Surly</td><td>1105</td></tr><tr><td>Sun Bicycles</td><td>1042</td></tr><tr><td>Haro</td><td>454</td></tr><tr><td>Strider</td><td>136</td></tr><tr><td>Heller</td><td>108</td></tr><tr><td>Pure Cycles</td><td>104</td></tr><tr><td>Ritchey</td><td>45</td></tr>
+                    </table>
+                </body>
+                </html>

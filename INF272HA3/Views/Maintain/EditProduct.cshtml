@@ -1,0 +1,85 @@
+@model INF272HA3.Models.products
+
+@{
+    ViewBag.Title = "Edit Product";
+}
+
+<div class="container">
+    <h2><i class="glyphicon glyphicon-edit"></i> Edit Product</h2>
+    <hr />
+
+    @using (Html.BeginForm("EditProduct", "Maintain", FormMethod.Post, new { @class = "form-horizontal" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.product_id)
+
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <h3 class="panel-title">Product Information</h3>
+            </div>
+            <div class="panel-body">
+                <div class="form-group">
+                    @Html.LabelFor(model => model.product_name, "Product Name", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.product_name, new { htmlAttributes = new { @class = "form-control", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.product_name, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.brand_id, "Brand", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.brand_id,
+                            new SelectList(ViewBag.Brands, "brand_id", "brand_name", Model.brand_id),
+                            "-- Select Brand --",
+                            new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(model => model.brand_id, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.category_id, "Category", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.DropDownListFor(model => model.category_id,
+                            new SelectList(ViewBag.Categories, "category_id", "category_name", Model.category_id),
+                            "-- Select Category --",
+                            new { @class = "form-control", required = "required" })
+                        @Html.ValidationMessageFor(model => model.category_id, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.model_year, "Model Year", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.model_year, new { htmlAttributes = new { @class = "form-control", type = "number", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.model_year, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.list_price, "List Price", new { @class = "control-label col-md-2" })
+                    <div class="col-md-10">
+                        @Html.EditorFor(model => model.list_price, new { htmlAttributes = new { @class = "form-control", type = "number", step = "0.01", required = "required" } })
+                        @Html.ValidationMessageFor(model => model.list_price, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-2 col-md-10">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="glyphicon glyphicon-save"></i> Save Changes
+                        </button>
+                        <a href="@Url.Action("Index", "Maintain")" class="btn btn-default btn-lg">
+                            <i class="glyphicon glyphicon-remove"></i> Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
